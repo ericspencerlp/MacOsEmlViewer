@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MyEmlViewer.Core/MyEmlViewer.Core.csproj" />
+    <Project Path="src/MyEmlViewer/MyEmlViewer.csproj">
+      <Deploy />
+    </Project>
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MyEmlViewer.Core.Tests/MyEmlViewer.Core.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="README.md" />
+  </Folder>
+</Solution>

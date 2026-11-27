@@ -1,0 +1,81 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<!-- Desktop only: Mac Catalyst when building on macOS, WinUI when building on Windows.
+		     (Each target can only be built on its own OS, so listing just one avoids needing the other workload.) -->
+		<TargetFrameworks Condition="!$([MSBuild]::IsOSPlatform('windows'))">net10.0-maccatalyst</TargetFrameworks>
+		<TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">net10.0-windows10.0.19041.0</TargetFrameworks>
+
+		<OutputType>Exe</OutputType>
+		<RootNamespace>MyEmlViewer</RootNamespace>
+		<UseMaui>true</UseMaui>
+		<SingleProject>true</SingleProject>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+
+		<!-- Compile XAML to C# at build time (the .NET 10 template default), so XAML and binding
+		     mistakes are build errors instead of runtime exceptions. -->
+		<MauiXamlInflator>SourceGen</MauiXamlInflator>
+
+		<!-- Display name -->
+		<ApplicationTitle>EML Viewer</ApplicationTitle>
+		<!-- .NET 10 names desktop bundles after ApplicationTitle ("EML Viewer.app"), but Rider's run
+		     configuration looks for $(AssemblyName).app, so keep the bundle on the assembly name. -->
+		<_AppBundleName>$(AssemblyName)</_AppBundleName>
+
+		<!-- App Identifier -->
+		<ApplicationId>com.myemlviewer.app</ApplicationId>
+
+		<!-- Versions -->
+		<ApplicationDisplayVersion>1.1</ApplicationDisplayVersion>
+		<ApplicationVersion>1</ApplicationVersion>
+		<!-- Build number: stamped with the build time on Mac (CFBundleVersion allows up to three dot-separated integers,
+		     so yyMMdd.HHmm is valid and always increases). Windows needs a plain integer, so it keeps the value above. -->
+		<ApplicationVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">$([System.DateTime]::Now.ToString('yyMMdd.HHmm'))</ApplicationVersion>
+
+		<!-- Unpackaged WinUI app (plain .exe, no MSIX). -->
+		<WindowsPackageType>None</WindowsPackageType>
+
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">17.0</SupportedOSPlatformVersion>
+		<!-- The stable Mac Catalyst workload (26.5) demands Xcode 26.6 exactly; it builds fine with Xcode 27.
+		     Remove once a non-preview workload for Xcode 27 ships. -->
+		<ValidateXcodeVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">false</ValidateXcodeVersion>
+		<!-- An arm64 Mac Catalyst build is AOT-only unless the interpreter is on, and AOT-only crashes at startup:
+		     MAUI's XAML (AppThemeBinding in the styles) needs dynamic code. Performance isn't a concern for a viewer. -->
+		<UseInterpreter Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">true</UseInterpreter>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
+		<TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<!-- App Icon -->
+		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#2563EB" />
+
+		<!-- Splash Screen -->
+		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#2563EB" BaseSize="128,128" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\MyEmlViewer.Core\MyEmlViewer.Core.csproj" />
+	</ItemGroup>
+
+	<!-- On Mac Catalyst, Publish is just Build plus an optional .pkg: only the .pkg lands in PublishDir and the .app
+	     stays under bin/. Copy the .app over too, so a publish (Rider's folder publish passes CreatePackage=false)
+	     leaves a runnable app in the destination folder. ditto keeps the bundle's symlinks and code signature intact. -->
+	<Target Name="CopyAppBundleToPublishDir"
+	        AfterTargets="Publish"
+	        Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst' And '$(_AppBundlePath)' != ''">
+		<PropertyGroup>
+			<_BuiltAppBundle>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/$(_AppBundlePath)').TrimEnd('/'))</_BuiltAppBundle>
+			<_PublishedAppBundle>$([MSBuild]::EnsureTrailingSlash('$([System.IO.Path]::GetFullPath('$(PublishDir)'))'))$([System.IO.Path]::GetFileName('$(_BuiltAppBundle)'))</_PublishedAppBundle>
+		</PropertyGroup>
+		<RemoveDir Directories="$(_PublishedAppBundle)" />
+		<Exec Command="ditto &quot;$(_BuiltAppBundle)&quot; &quot;$(_PublishedAppBundle)&quot;" />
+		<Message Importance="high" Text="Copied the app bundle: $(_PublishedAppBundle)" />
+	</Target>
+
+</Project>

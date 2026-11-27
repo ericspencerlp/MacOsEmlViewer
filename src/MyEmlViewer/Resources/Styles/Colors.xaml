@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- Light -->
+    <Color x:Key="LightPageBg">#F4F5F7</Color>
+    <Color x:Key="LightSurface">#FFFFFF</Color>
+    <Color x:Key="LightSidebar">#EEF0F3</Color>
+    <Color x:Key="LightBorder">#DDE1E6</Color>
+    <Color x:Key="LightText">#1F2328</Color>
+    <Color x:Key="LightTextMuted">#656D76</Color>
+    <Color x:Key="LightHover">#E3E7EC</Color>
+    <Color x:Key="LightAccent">#2563EB</Color>
+    <Color x:Key="LightAccentHover">#1D4ED8</Color>
+    <Color x:Key="LightAccentSoft">#DCE7FD</Color>
+    <Color x:Key="LightDanger">#B42318</Color>
+    <Color x:Key="LightNoticeBg">#FFF6DB</Color>
+    <Color x:Key="LightNoticeText">#6B4E00</Color>
+
+    <!-- Dark -->
+    <Color x:Key="DarkPageBg">#16181B</Color>
+    <Color x:Key="DarkSurface">#1E2125</Color>
+    <Color x:Key="DarkSidebar">#1A1D21</Color>
+    <Color x:Key="DarkBorder">#2E3238</Color>
+    <Color x:Key="DarkText">#E6E8EB</Color>
+    <Color x:Key="DarkTextMuted">#9AA3AE</Color>
+    <Color x:Key="DarkHover">#272B31</Color>
+    <Color x:Key="DarkAccent">#4C8DFF</Color>
+    <Color x:Key="DarkAccentHover">#6EA0FF</Color>
+    <Color x:Key="DarkAccentSoft">#22324D</Color>
+    <Color x:Key="DarkDanger">#FF8A80</Color>
+    <Color x:Key="DarkNoticeBg">#3A3220</Color>
+    <Color x:Key="DarkNoticeText">#F5D58A</Color>
+
+    <Color x:Key="DropOverlay">#D92563EB</Color>
+    <Color x:Key="White">#FFFFFF</Color>
+
+</ResourceDictionary>

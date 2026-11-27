@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+    <dict>
+        <!-- App Sandbox is OFF (the MAUI template turns it on).
+             A sandboxed app may only open a file again in a later session through a security-scoped
+             bookmark, so the Recent list and the remembered folder wouldn't work by path.
+             The sandbox is only required for Mac App Store distribution; if you ever need that,
+             re-enable it and store bookmarks in AppStateStore instead of plain paths. -->
+        <key>com.apple.security.app-sandbox</key>
+        <false/>
+    </dict>
+</plist>

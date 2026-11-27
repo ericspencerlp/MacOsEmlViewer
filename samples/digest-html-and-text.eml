@@ -1,0 +1,110 @@
+Subject: Weekly digest =?utf-8?b?4pyJ77iPIOKAlA==?= your links & updates
+From: Acme Updates <news@example.com>
+To: Eric <eric@example.org>
+Cc: Team <team@example.org>
+Date: Tue, 06 Oct 2026 15:20:00 -0000
+Message-ID: <179177001847.1270.5101588628765660199@example.com>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===============2057953381878458888=="
+
+--===============2057953381878458888==
+Content-Type: multipart/alternative;
+ boundary="===============6149232864970582132=="
+
+--===============6149232864970582132==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Hi Eric,
+
+Here is this week's digest.
+
+Release notes: https://example.com/releases/2026-10?utm_source=3Ddigest&utm_m=
+edium=3Demail
+Docs (new location): www.example.com/docs.
+Wikipedia reference: (https://en.wikipedia.org/wiki/Email_(disambiguation))
+Questions? Reply or write to support@example.com.
+
+--=20
+Acme
+https://example.com
+
+--===============6149232864970582132==
+MIME-Version: 1.0
+Content-Type: multipart/related;
+ boundary="===============6725340057085669458=="
+
+--===============6725340057085669458==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv=3D"refresh" content=3D"0; url=3Dhttps://example.com/should-n=
+ot-auto-open">
+<title>Weekly digest</title>
+<style>
+  body { font-family: Georgia, serif; color: #222; }
+  .banner { background: #eef3ff url(cid:179177001847.1270.1667719094009914329=
+4@example.com) no-repeat right 12px center; padding: 16px; border-radius: 8px=
+; }
+  .btn { display: inline-block; padding: 10px 16px; background: #2457d6; colo=
+r: #fff; text-decoration: none; border-radius: 6px; }
+</style>
+<script>window.location =3D 'https://example.com/script-ran';</script>
+</head>
+<body>
+<div class=3D"banner"><h2>Weekly digest</h2></div>
+<p>Hi Eric,</p>
+<p>Here is this week's digest. <a href=3D"https://example.com/releases/2026-1=
+0?utm_source=3Ddigest&amp;utm_medium=3Demail" target=3D"_blank">Read the rele=
+ase notes</a>.</p>
+<p>The docs moved to www.example.com/docs &mdash; bookmark it.</p>
+<p><a class=3D"btn" href=3D"https://example.com/account" onclick=3D"alert('xs=
+s')">Manage your account</a></p>
+<p><a href=3D"javascript:alert('nope')">This link is neutralised</a> and this=
+ one is fine: <a href=3D"mailto:support@example.com">support@example.com</a><=
+/p>
+<p><a href=3D"https://example.com/promo"><img src=3D"cid:179177001847.1270.16=
+677190940099143294@example.com" alt=3D"Acme logo" width=3D"32" height=3D"32">=
+</a> &larr; image link</p>
+<p>Bare URL in HTML text: https://status.example.com/incidents/42 (should be =
+linked).</p>
+<iframe src=3D"https://example.com/embed"></iframe>
+<img src=3D"https://example.com/pixel.gif" width=3D"1" height=3D"1" alt=3D"">
+<p style=3D"color:#888;font-size:12px">You are receiving this because you sub=
+scribed. <a href=3D"https://example.com/unsubscribe?id=3D123">Unsubscribe</a>=
+</p>
+</body>
+</html>
+
+--===============6725340057085669458==
+Content-Type: image/png
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="logo.png"
+Content-ID: <179177001847.1270.16677190940099143294@example.com>
+MIME-Version: 1.0
+
+iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAAKklEQVR4nGNQCb9GU8QwasGoBaMW
+jFowasGoBaMWjFowasGoBaMWDBULAGLlREw7fK9XAAAAAElFTkSuQmCC
+
+--===============6725340057085669458==--
+
+--===============6149232864970582132==--
+
+--===============2057953381878458888==
+Content-Type: application/pdf
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="release-notes.pdf"
+MIME-Version: 1.0
+
+JVBERi0xLjQKMSAwIG9iajw8L1R5cGUvQ2F0YWxvZy9QYWdlcyAyIDAgUj4+ZW5kb2JqCjIgMCBv
+Ymo8PC9UeXBlL1BhZ2VzL0tpZHNbMyAwIFJdL0NvdW50IDE+PmVuZG9iagozIDAgb2JqPDwvVHlw
+ZS9QYWdlL1BhcmVudCAyIDAgUi9NZWRpYUJveFswIDAgMzAwIDE0NF0vQ29udGVudHMgNCAwIFIv
+UmVzb3VyY2VzPDwvRm9udDw8L0YxIDUgMCBSPj4+Pj4+ZW5kb2JqCjQgMCBvYmo8PC9MZW5ndGgg
+NDQ+PnN0cmVhbQpCVCAvRjEgMjQgVGYgNDAgNzAgVGQgKEhlbGxvLCBFTUwhKSBUaiBFVAplbmRz
+dHJlYW0gZW5kb2JqCjUgMCBvYmo8PC9UeXBlL0ZvbnQvU3VidHlwZS9UeXBlMS9CYXNlRm9udC9I
+ZWx2ZXRpY2E+PmVuZG9iagp0cmFpbGVyPDwvUm9vdCAxIDAgUj4+CiUlRU9GCg==
+
+--===============2057953381878458888==--

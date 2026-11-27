@@ -1,0 +1,28 @@
+Subject: Plain text with lots of links
+From: "Jane Doe" <jane@example.net>
+To: eric@example.org
+Date: Wed, 07 Oct 2026 15:20:00 -0000
+Message-ID: <179177001848.1270.18110362114091537084@example.net>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Hey,
+
+A few links for you:
+
+1. The project page: https://github.com/example/project.
+2. An angle-bracketed one <https://example.net/angle> like in old mail client=
+s.
+3. Something with parentheses (see https://en.wikipedia.org/wiki/Fish_(disamb=
+iguation)).
+4. A bare host: www.example.net/path?x=3D1, followed by a comma.
+5. An FTP mirror: ftp://ftp.example.net/pub/file.tar.gz
+6. A long one that gets wrapped by the encoder:
+   https://example.net/a/very/long/path/that/goes/on/and/on/for/a/while/so/th=
+at/quoted-printable/has/to/wrap/it?query=3Done&other=3Dtwo#fragment
+
+Not links: user@www.example.net, wwwexample.com, and https:// on its own.
+
+Cheers,
+Jane

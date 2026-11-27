@@ -1,0 +1,367 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:MyEmlViewer.ViewModels"
+             x:Class="MyEmlViewer.MainPage"
+             x:DataType="vm:MainViewModel"
+             Title="EML Viewer">
+
+    <!-- The macOS menu bar (and its ⌘ shortcuts). It is cleared on Windows (see MainPage.xaml.cs), where the
+         same commands are on the toolbar and Ctrl shortcuts are registered in Platforms/Windows/PlatformHooks.cs. -->
+    <ContentPage.MenuBarItems>
+        <MenuBarItem Text="File">
+            <MenuFlyoutItem Text="Open…" Command="{Binding OpenFileCommand}">
+                <MenuFlyoutItem.KeyboardAccelerators>
+                    <KeyboardAccelerator Modifiers="Cmd" Key="O" />
+                </MenuFlyoutItem.KeyboardAccelerators>
+            </MenuFlyoutItem>
+            <MenuFlyoutSeparator />
+            <MenuFlyoutItem Text="Clear Recent History" Command="{Binding ClearRecentCommand}" />
+        </MenuBarItem>
+        <MenuBarItem Text="Message">
+            <MenuFlyoutItem Text="HTML View" Command="{Binding SetViewModeCommand}" CommandParameter="Html">
+                <MenuFlyoutItem.KeyboardAccelerators>
+                    <KeyboardAccelerator Modifiers="Cmd" Key="1" />
+                </MenuFlyoutItem.KeyboardAccelerators>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem Text="Text View" Command="{Binding SetViewModeCommand}" CommandParameter="Text">
+                <MenuFlyoutItem.KeyboardAccelerators>
+                    <KeyboardAccelerator Modifiers="Cmd" Key="2" />
+                </MenuFlyoutItem.KeyboardAccelerators>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem Text="Source View" Command="{Binding SetViewModeCommand}" CommandParameter="Source">
+                <MenuFlyoutItem.KeyboardAccelerators>
+                    <KeyboardAccelerator Modifiers="Cmd" Key="3" />
+                </MenuFlyoutItem.KeyboardAccelerators>
+            </MenuFlyoutItem>
+            <MenuFlyoutSeparator />
+            <MenuFlyoutItem Text="Show/Hide Links" Command="{Binding ToggleLinksPanelCommand}">
+                <MenuFlyoutItem.KeyboardAccelerators>
+                    <KeyboardAccelerator Modifiers="Cmd" Key="L" />
+                </MenuFlyoutItem.KeyboardAccelerators>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem Text="Copy All Links" Command="{Binding CopyAllLinksCommand}" />
+        </MenuBarItem>
+    </ContentPage.MenuBarItems>
+
+    <Grid x:Name="RootGrid" RowDefinitions="Auto,Auto,*,Auto,Auto">
+        <Grid.GestureRecognizers>
+            <DropGestureRecognizer AllowDrop="True" DragOver="OnDragOver" DragLeave="OnDragLeave" Drop="OnDrop" />
+        </Grid.GestureRecognizers>
+
+        <!-- ── Toolbar ─────────────────────────────────────────────────── -->
+        <Grid Grid.Row="0" Style="{StaticResource Toolbar}" Padding="14,9" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12">
+            <Button Text="Open…"
+                    Style="{StaticResource PrimaryButton}"
+                    Command="{Binding OpenFileCommand}"
+                    ToolTipProperties.Text="Open an .eml file (Ctrl+O / ⌘O)" />
+
+            <!-- The tooltip sits on a wrapper: on Mac a Label is a UILabel, which ignores pointer input, so a tooltip on
+                 the Label itself never shows. Start-aligned so the hover area is the text, not the whole column. -->
+            <ContentView Grid.Column="1"
+                         HorizontalOptions="Start"
+                         VerticalOptions="Center"
+                         ToolTipProperties.Text="{Binding FilePath}">
+                <Label Text="{Binding FileName}"
+                       Style="{StaticResource MutedLabel}"
+                       LineBreakMode="MiddleTruncation" />
+            </ContentView>
+
+            <Border Grid.Column="2" Style="{StaticResource SegmentHost}" VerticalOptions="Center">
+                <HorizontalStackLayout Spacing="2">
+                    <Button Text="HTML"
+                            Style="{StaticResource SegmentButton}"
+                            Command="{Binding SetViewModeCommand}"
+                            CommandParameter="Html"
+                            IsEnabled="{Binding IsHtmlAvailable}"
+                            ToolTipProperties.Text="Rich HTML view">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding IsHtmlMode}" Value="True">
+                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource LightAccent}, Dark={StaticResource DarkAccent}}" />
+                                <Setter Property="TextColor" Value="{StaticResource White}" />
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                    <Button Text="Text"
+                            Style="{StaticResource SegmentButton}"
+                            Command="{Binding SetViewModeCommand}"
+                            CommandParameter="Text"
+                            IsEnabled="{Binding HasDocument}"
+                            ToolTipProperties.Text="Plain-text view">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding IsTextMode}" Value="True">
+                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource LightAccent}, Dark={StaticResource DarkAccent}}" />
+                                <Setter Property="TextColor" Value="{StaticResource White}" />
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                    <Button Text="Source"
+                            Style="{StaticResource SegmentButton}"
+                            Command="{Binding SetViewModeCommand}"
+                            CommandParameter="Source"
+                            IsEnabled="{Binding HasDocument}"
+                            ToolTipProperties.Text="Raw message source (all headers and MIME parts)">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding IsSourceMode}" Value="True">
+                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource LightAccent}, Dark={StaticResource DarkAccent}}" />
+                                <Setter Property="TextColor" Value="{StaticResource White}" />
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                </HorizontalStackLayout>
+            </Border>
+
+            <Button Grid.Column="3"
+                    Text="{Binding LinksButtonText}"
+                    Command="{Binding ToggleLinksPanelCommand}"
+                    ToolTipProperties.Text="Show or hide the links panel (Ctrl+L / ⌘L)">
+                <Button.Triggers>
+                    <DataTrigger TargetType="Button" Binding="{Binding IsLinksPanelVisible}" Value="True">
+                        <Setter Property="BorderColor" Value="{AppThemeBinding Light={StaticResource LightAccent}, Dark={StaticResource DarkAccent}}" />
+                        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource LightAccent}, Dark={StaticResource DarkAccent}}" />
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+        </Grid>
+
+        <BoxView Grid.Row="1" Style="{StaticResource Divider}" />
+
+        <!-- ── Sidebar | message | links ────────────────────────────────── -->
+        <Grid Grid.Row="2" ColumnDefinitions="250,Auto,*,Auto,Auto">
+
+            <!-- Recent files -->
+            <Grid Grid.Column="0" Style="{StaticResource Sidebar}" RowDefinitions="Auto,*,Auto">
+                <Label Text="RECENT" Style="{StaticResource SectionHeader}" Margin="16,14,16,6" />
+
+                <ScrollView Grid.Row="1">
+                    <VerticalStackLayout x:Name="RecentList" Padding="6,0" Spacing="2" BindableLayout.ItemsSource="{Binding RecentFiles}">
+                        <VerticalStackLayout.GestureRecognizers>
+                            <PointerGestureRecognizer PointerMoved="OnRecentListPointerMoved" PointerExited="OnRecentListPointerExited" />
+                        </VerticalStackLayout.GestureRecognizers>
+                        <BindableLayout.EmptyView>
+                            <Label Text="Files you open will appear here."
+                                   Style="{StaticResource MutedLabel}"
+                                   Margin="10,4"
+                                   LineBreakMode="WordWrap" />
+                        </BindableLayout.EmptyView>
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:RecentItem">
+                                <Border Style="{StaticResource ListRow}"
+                                        Opacity="{Binding Opacity}"
+                                        ToolTipProperties.Text="{Binding Path}"
+                                        BindingContextChanged="OnRowBindingContextChanged">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnRecentTapped" />
+                                    </Border.GestureRecognizers>
+                                    <FlyoutBase.ContextFlyout>
+                                        <MenuFlyout>
+                                            <MenuFlyoutItem Text="Open" Clicked="OnRecentOpenClicked" />
+                                            <MenuFlyoutItem Text="Copy Path" Clicked="OnRecentCopyPathClicked" />
+                                            <MenuFlyoutSeparator />
+                                            <MenuFlyoutItem Text="Remove from List" Clicked="OnRecentRemoveClicked" />
+                                        </MenuFlyout>
+                                    </FlyoutBase.ContextFlyout>
+                                    <Grid ColumnDefinitions="18,*" ColumnSpacing="8">
+                                        <Label Text="{Binding Number}"
+                                               Style="{StaticResource MutedLabel}"
+                                               FontSize="12"
+                                               HorizontalTextAlignment="End"
+                                               VerticalOptions="Center" />
+                                        <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                            <Label Text="{Binding Title}" FontAttributes="Bold" LineBreakMode="TailTruncation" MaxLines="1" />
+                                            <Label Text="{Binding Subtitle}" Style="{StaticResource MutedLabel}" FontSize="11" LineBreakMode="TailTruncation" MaxLines="1" />
+                                        </VerticalStackLayout>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </ScrollView>
+
+                <Button Grid.Row="2"
+                        Text="Clear history"
+                        Style="{StaticResource QuietButton}"
+                        Command="{Binding ClearRecentCommand}"
+                        IsVisible="{Binding HasRecent}"
+                        HorizontalOptions="Start"
+                        Margin="8,6,8,10" />
+            </Grid>
+
+            <BoxView Grid.Column="1" Style="{StaticResource VerticalDivider}" />
+
+            <!-- Message -->
+            <Grid Grid.Column="2" RowDefinitions="Auto,Auto,*" Style="{StaticResource Surface}">
+
+                <!-- Headers and attachments -->
+                <VerticalStackLayout Grid.Row="0" IsVisible="{Binding HasDocument}" Padding="22,16,22,10" Spacing="10">
+                    <Label Text="{Binding Subject}" FontSize="20" FontAttributes="Bold" LineBreakMode="WordWrap" />
+
+                    <Grid ColumnDefinitions="44,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="3">
+                        <Label Grid.Row="0" Text="From" Style="{StaticResource HeaderKey}" />
+                        <Label Grid.Row="0" Grid.Column="1" Text="{Binding From}" FontAttributes="Bold" LineBreakMode="WordWrap" />
+
+                        <Label Grid.Row="1" Text="To" Style="{StaticResource HeaderKey}" IsVisible="{Binding HasTo}" />
+                        <Label Grid.Row="1" Grid.Column="1" Text="{Binding To}" LineBreakMode="WordWrap" IsVisible="{Binding HasTo}" />
+
+                        <Label Grid.Row="2" Text="Cc" Style="{StaticResource HeaderKey}" IsVisible="{Binding HasCc}" />
+                        <Label Grid.Row="2" Grid.Column="1" Text="{Binding Cc}" LineBreakMode="WordWrap" IsVisible="{Binding HasCc}" />
+
+                        <Label Grid.Row="3" Text="Date" Style="{StaticResource HeaderKey}" IsVisible="{Binding HasDate}" />
+                        <Label Grid.Row="3" Grid.Column="1" Text="{Binding DateText}" Style="{StaticResource MutedLabel}" FontSize="13" IsVisible="{Binding HasDate}" />
+                    </Grid>
+
+                    <FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding Attachments}" IsVisible="{Binding HasAttachments}" Margin="0,2,0,-8">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:AttachmentItem">
+                                <Border Style="{StaticResource Chip}" ToolTipProperties.Text="{Binding FileName}">
+                                    <HorizontalStackLayout Spacing="8">
+                                        <Label Text="📎" VerticalOptions="Center" />
+                                        <Label Text="{Binding FileName}" VerticalOptions="Center" LineBreakMode="MiddleTruncation" MaximumWidthRequest="260" />
+                                        <Label Text="{Binding SizeText}" Style="{StaticResource MutedLabel}" VerticalOptions="Center" />
+                                        <Button Text="Save…" Style="{StaticResource SmallButton}" Clicked="OnSaveAttachmentClicked" />
+                                    </HorizontalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </FlexLayout>
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Grid.Row="1">
+                    <Label Text="{Binding Notice}" IsVisible="{Binding HasNotice}" Style="{StaticResource NoticeLabel}" />
+                    <BoxView Style="{StaticResource Divider}" IsVisible="{Binding HasDocument}" />
+                </VerticalStackLayout>
+
+                <!-- Body -->
+                <Grid Grid.Row="2">
+                    <WebView x:Name="BodyView"
+                             IsVisible="{Binding HasDocument}"
+                             Navigating="OnBodyNavigating"
+                             Navigated="OnBodyNavigated" />
+
+                    <!-- Empty state -->
+                    <Border Style="{StaticResource DropZone}"
+                            IsVisible="{Binding IsEmpty}"
+                            HorizontalOptions="Center"
+                            VerticalOptions="Center">
+                        <VerticalStackLayout Spacing="10">
+                            <Label Text="✉" FontSize="46" HorizontalOptions="Center" Opacity="0.55" />
+                            <Label Text="Drop an .eml file here" FontSize="18" FontAttributes="Bold" HorizontalOptions="Center" />
+                            <Label Text="or" Style="{StaticResource MutedLabel}" HorizontalOptions="Center" />
+                            <Button Text="Choose a file…"
+                                    Style="{StaticResource PrimaryButton}"
+                                    Command="{Binding OpenFileCommand}"
+                                    HorizontalOptions="Center" />
+                            <Label Text="Links are highlighted — click to open, hover to copy."
+                                   Style="{StaticResource MutedLabel}"
+                                   HorizontalOptions="Center"
+                                   Margin="0,10,0,0" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <ActivityIndicator IsRunning="{Binding IsLoading}"
+                                       IsVisible="{Binding IsLoading}"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center"
+                                       WidthRequest="36"
+                                       HeightRequest="36" />
+                </Grid>
+            </Grid>
+
+            <BoxView Grid.Column="3" Style="{StaticResource VerticalDivider}" IsVisible="{Binding IsLinksPanelVisible}" />
+
+            <!-- Links -->
+            <Grid Grid.Column="4"
+                  WidthRequest="320"
+                  RowDefinitions="Auto,*"
+                  Style="{StaticResource Sidebar}"
+                  IsVisible="{Binding IsLinksPanelVisible}">
+                <Grid Padding="16,10,8,6" ColumnDefinitions="*,Auto">
+                    <Label Text="{Binding LinksHeader}" Style="{StaticResource SectionHeader}" VerticalOptions="Center" />
+                    <Button Grid.Column="1"
+                            Text="Copy all"
+                            Style="{StaticResource QuietButton}"
+                            Command="{Binding CopyAllLinksCommand}"
+                            IsEnabled="{Binding HasLinks}" />
+                </Grid>
+
+                <CollectionView Grid.Row="1" ItemsSource="{Binding Links}" SelectionMode="None" Margin="6,0,6,6">
+                    <CollectionView.EmptyView>
+                        <Label Text="{Binding LinksEmptyText}" Style="{StaticResource MutedLabel}" Margin="10,4" LineBreakMode="WordWrap" />
+                    </CollectionView.EmptyView>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="vm:LinkItem">
+                            <Border Style="{StaticResource ListRow}" ToolTipProperties.Text="{Binding Url}">
+                                <Border.GestureRecognizers>
+                                    <PointerGestureRecognizer PointerEntered="OnRowPointerEntered" PointerExited="OnRowPointerExited" />
+                                </Border.GestureRecognizers>
+                                <VerticalStackLayout Spacing="4">
+                                    <Label Text="{Binding Text}" IsVisible="{Binding HasText}" FontSize="12" FontAttributes="Bold" LineBreakMode="TailTruncation" MaxLines="2" />
+                                    <Label Text="{Binding Url}" Style="{StaticResource LinkUrl}" />
+                                    <HorizontalStackLayout Spacing="6" Margin="0,2,0,0">
+                                        <Button Text="Copy" Style="{StaticResource SmallButton}" Clicked="OnCopyLinkClicked" />
+                                        <Button Text="Open ↗" Style="{StaticResource SmallButton}" Clicked="OnOpenLinkClicked" />
+                                    </HorizontalStackLayout>
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </Grid>
+        </Grid>
+
+        <BoxView Grid.Row="3" Style="{StaticResource Divider}" />
+
+        <!-- ── Status bar ──────────────────────────────────────────────── -->
+        <Grid Grid.Row="4" Style="{StaticResource Toolbar}" Padding="14,5" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="16">
+            <Label Text="Vibe coded by Eric Spencer"
+                   Style="{StaticResource MutedLabel}"
+                   FontSize="10"
+                   Opacity="0.7"
+                   VerticalOptions="Center" />
+            <Label Grid.Column="1"
+                   Text="{Binding FilePath}"
+                   Style="{StaticResource MutedLabel}"
+                   FontSize="11"
+                   LineBreakMode="MiddleTruncation"
+                   VerticalOptions="Center" />
+            <Label Grid.Column="2"
+                   Text="{Binding StatusMessage}"
+                   IsVisible="{Binding HasStatus}"
+                   FontSize="12"
+                   MaximumWidthRequest="640"
+                   LineBreakMode="TailTruncation"
+                   VerticalOptions="Center">
+                <Label.Triggers>
+                    <DataTrigger TargetType="Label" Binding="{Binding IsStatusError}" Value="True">
+                        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource LightDanger}, Dark={StaticResource DarkDanger}}" />
+                        <Setter Property="FontAttributes" Value="Bold" />
+                    </DataTrigger>
+                </Label.Triggers>
+            </Label>
+            <Label Grid.Column="3"
+                   Text="{Binding VersionText}"
+                   Style="{StaticResource MutedLabel}"
+                   FontSize="10"
+                   Opacity="0.7"
+                   VerticalOptions="Center" />
+        </Grid>
+
+        <!-- ── Drag & drop overlay ─────────────────────────────────────── -->
+        <Grid x:Name="DropOverlay" Grid.RowSpan="5" IsVisible="False" BackgroundColor="{StaticResource DropOverlay}">
+            <Grid.GestureRecognizers>
+                <PointerGestureRecognizer PointerMoved="OnDropOverlayPointerMoved" />
+                <TapGestureRecognizer Tapped="OnDropOverlayTapped" />
+            </Grid.GestureRecognizers>
+            <Border HorizontalOptions="Center"
+                    VerticalOptions="Center"
+                    BackgroundColor="Transparent"
+                    Stroke="{StaticResource White}"
+                    StrokeThickness="2"
+                    StrokeDashArray="6,4"
+                    StrokeShape="RoundRectangle 16"
+                    Padding="56,36">
+                <Label Text="Drop to open" TextColor="{StaticResource White}" FontSize="22" FontAttributes="Bold" />
+            </Border>
+        </Grid>
+    </Grid>
+</ContentPage>

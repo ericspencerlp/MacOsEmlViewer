@@ -1,0 +1,54 @@
+Subject: Fwd: Original question (with numbers)
+From: Jane Doe <jane@example.net>
+To: Eric <eric@example.org>
+Date: Fri, 09 Oct 2026 15:00:00 -0000
+Message-ID: <179177001848.1270.6234540125807820778@example.net>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===============4095659351261620389=="
+
+--===============4095659351261620389==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+See attached: the CSV and the original message.
+
+https://example.net/shared/numbers
+
+--===============4095659351261620389==
+Content-Type: text/csv; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+Content-Disposition: attachment; filename="numbers.csv"
+MIME-Version: 1.0
+
+month,total
+July,1200
+August,1350
+September,1410
+
+--===============4095659351261620389==
+Content-Type: image/png
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="chart.png"
+MIME-Version: 1.0
+
+iVBORw0KGgoAAAANSUhEUgAAAEAAAAAoCAIAAADBrGu+AAAAWUlEQVR4nO3PUQkAIBTAwJfExOY0
+hyH8OITBAtzm7PV1wwUNaEEDWtCAFjSgBQ1oQQNa0IAWNKAFDWhBA1rQgBY0oAUNaEEDWtCAFjSg
+BQ1oQQNa0IAWPHYBPVqg4tttwQEAAAAASUVORK5CYII=
+
+--===============4095659351261620389==
+Content-Type: message/rfc822
+Content-Transfer-Encoding: 8bit
+MIME-Version: 1.0
+Content-Disposition: attachment
+
+Subject: Original question
+From: Bob <bob@example.com>
+To: Jane <jane@example.net>
+Date: Mon, 05 Oct 2026 11:33:20 -0000
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+MIME-Version: 1.0
+
+Can you send me the numbers? The sheet is at https://sheets.example.com/d/xyz
+
+--===============4095659351261620389==--
